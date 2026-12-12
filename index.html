@@ -80,7 +80,8 @@ input{width:100%;font:16px/1.3 inherit;font-family:inherit;color:var(--ink);back
 
 <script>
 {
-const API='https://api.ussquash.com/resources/tournaments/';
+// Club Locker's feed only answers clublocker.com pages, so requests go through our Cloudflare relay (worker.js).
+const API='https://squash-relay.kris-6c1.workers.dev/tournaments/';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -194,7 +195,7 @@ async function refresh(){
   clearTimeout(timer);
   if(busy)return;busy=true;
   try{
-    const r=await fetch(`${API}${encodeURIComponent(tid)}/live-matrix/${today()}`,{cache:'no-store',credentials:'omit'});
+    const r=await fetch(`${API}${encodeURIComponent(tid)}/live-matrix/${qs.get('d')||today()}`,{cache:'no-store',credentials:'omit'});
     if(!r.ok)throw new Error(`Club Locker returned error ${r.status}`);
     const arr=await r.json();
     const all=(Array.isArray(arr)?arr:[]).map(parse).filter(Boolean);
